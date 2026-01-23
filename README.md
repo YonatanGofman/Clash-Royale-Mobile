@@ -1,4 +1,3 @@
-# Clash-Royale-Mobile
 <!DOCTYPE html>
 <html>
 <head>
