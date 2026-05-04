@@ -101,9 +101,40 @@
         .index-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
         .tab-btn { background: #0d47a1; color: white; padding: 8px 15px; font-size: 12px; border: 2px solid transparent; border-radius: 5px; cursor: pointer; }
         .tab-btn.active { border-color: #ffd700; background: #1976d2; }
+
+        .bloodmoon-countdown {
+            background: rgba(0,0,0,0.7); padding: 8px 15px; font-size: 14px; font-weight: bold;
+            border-bottom: 2px solid #555; flex-shrink: 0; color: #ccc;
+        }
+        .bloodmoon-countdown.event-active { background: rgba(139,0,0,0.6); border-color: #ff0000; color: #ff4444; }
+
+        .chances-info {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+            margin: 6px auto; padding: 5px 10px; max-width: 380px;
+            background: rgba(0,0,0,0.4); border-radius: 8px; border: 1px solid #333;
+        }
+        .chance-item { font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .chance-common { color: #bbb; }
+        .chance-rare { color: #2196f3; }
+        .chance-epic { color: #9c27b0; }
+        .chance-legendary { color: #ffa500; }
+        .chance-champion { color: #ff00ff; }
+        .mutation-info {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+            margin: 4px auto; padding: 4px 10px; max-width: 380px;
+            background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid #222;
+        }
+        .mut-gold { color: #ffd700; }
+        .mut-diamond { color: #00e5ff; }
+        .mut-bloodmoon { color: #ff0000; }
+        .mut-normal { color: #888; }
     </style>
 </head>
 <body>
+
+    <div class="bloodmoon-countdown" id="bloodmoon-countdown">
+        🌑 Next Blood Moon: --:--
+    </div>
 
     <div class="bloodmoon-banner" id="bloodmoon-banner">
         🌑 BLOOD MOON EVENT ACTIVE! All mutations X2! 🌑
@@ -136,6 +167,20 @@
             <button class="btn-chest" id="base-btn-label" onclick="openChest()">СУНДУК (50 💰)</button>
             <button class="btn-royal" id="royal-btn-label" onclick="openRoyalChest()">КОРОЛЕВСКИЙ (75 💰)</button>
             <button class="btn-index" onclick="toggleIndex(true)">ИНДЕКС</button>
+
+            <div class="chances-info">
+                <span class="chance-item chance-common">Common 69%</span>
+                <span class="chance-item chance-rare">Rare 25%</span>
+                <span class="chance-item chance-epic">Epic 7.5%</span>
+                <span class="chance-item chance-legendary">Legendary 2.5%</span>
+                <span class="chance-item chance-champion">Champion 0.5%</span>
+            </div>
+            <div class="mutation-info">
+                <span class="chance-item mut-gold">✨ Gold 35%</span>
+                <span class="chance-item mut-diamond">💎 Diamond 25%</span>
+                <span class="chance-item mut-bloodmoon">🌑 Bloodmoon 20%</span>
+                <span class="chance-item mut-normal">Normal 20%</span>
+            </div>
             <br>
             <button class="btn-save" onclick="exportSave()">💾 СКАЧАТЬ СЕЙВ</button>
             <button class="btn-load" onclick="document.getElementById('importFile').click()">📂 ЗАГРУЗИТЬ СЕЙВ</button>
@@ -307,6 +352,8 @@
                 updateBloodmoonVisuals();
             }
 
+            const countdown = document.getElementById('bloodmoon-countdown');
+
             if (isBloodmoonActive) {
                 let remaining;
                 if (inFirstWindow) {
@@ -318,6 +365,20 @@
                 const secs = remaining % 60;
                 document.getElementById('bloodmoon-timer').innerText = 
                     `Time remaining: ${mins}:${secs.toString().padStart(2, '0')}`;
+                countdown.innerHTML = `🌑 <span style="color:#ff0000">BLOOD MOON ACTIVE!</span> Ends in ${mins}:${secs.toString().padStart(2, '0')}`;
+                countdown.classList.add('event-active');
+            } else {
+                // Calculate time until next bloodmoon
+                let secsUntilNext;
+                if (minutes < 30) {
+                    secsUntilNext = (30 - minutes - 1) * 60 + (60 - seconds);
+                } else {
+                    secsUntilNext = (60 - minutes - 1) * 60 + (60 - seconds);
+                }
+                const nMins = Math.floor(secsUntilNext / 60);
+                const nSecs = secsUntilNext % 60;
+                countdown.innerHTML = `🌑 Next Blood Moon in: <span style="color:#ff6666">${nMins}:${nSecs.toString().padStart(2, '0')}</span>`;
+                countdown.classList.remove('event-active');
             }
         }
 
