@@ -1,59 +1,114 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <title>Clash Royale: Minimalist Edition</title>
+    <meta charset="UTF-8">
+    <title>Clash Royale: Champion Edition (Clean UI)</title>
     <style>
-        body { background: #0b2e59; color: white; font-family: 'Arial', sans-serif; text-align: center; user-select: none; margin: 0; padding-bottom: 50px; }
-        .stats { background: rgba(0,0,0,0.8); padding: 15px; display: flex; justify-content: space-around; border-bottom: 2px solid #2196f3; position: sticky; top: 0; z-index: 10; }
+        body { background: #0b2e59; color: white; font-family: 'Arial', sans-serif; text-align: center; user-select: none; margin: 0; padding-bottom: 20px; overflow: hidden; height: 100vh; display: flex; flex-direction: column; transition: background 1s ease; }
+        body.bloodmoon-active { background: #4a0000; }
+        
+        .stats { background: rgba(0,0,0,0.8); padding: 15px; display: flex; justify-content: space-around; border-bottom: 2px solid #2196f3; flex-shrink: 0; }
         #gold { color: #ffd700; font-size: 22px; font-weight: bold; }
         
-        .arena { 
-            margin: 20px auto; 
-            width: 320px; 
-            height: 160px; 
-            background: #4caf50; 
-            border: 5px solid #2e7d32; 
-            border-radius: 15px; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
-            position: relative; 
-        }
-        #arena-msg { font-size: 28px; font-weight: bold; transition: color 0.2s; }
+        .top-section { flex-shrink: 0; padding-bottom: 10px; transition: background 1s ease; }
         
-        /* СТИЛЬ ДЛЯ ТЕКСТА ВЫПАДЕНИЯ */
-        #chest-log { margin-top: 5px; font-size: 16px; font-weight: bold; min-height: 20px; }
-        .log-golden { color: #ffd700; }
-
+        .arena { 
+            margin: 10px auto; width: 320px; height: 140px; background: #4caf50; 
+            border: 5px solid #2e7d32; border-radius: 15px; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5); position: relative; 
+        }
+        .arena.bloodmoon-arena { background: #8b0000; border-color: #ff0000; box-shadow: 0 5px 25px rgba(255,0,0,0.6); }
+        #arena-msg { font-size: 24px; font-weight: bold; transition: color 0.2s; }
+        #chest-log { margin-top: 5px; font-size: 14px; font-weight: bold; min-height: 18px; }
+        
+        .log-golden { color: #ffd700; text-shadow: 0 0 5px #ffd700; }
+        .log-diamond { color: #00e5ff; text-shadow: 0 0 5px #00e5ff; }
+        .log-champion { color: #ff00ff; text-shadow: 0 0 8px #ff00ff; animation: pulse 1s infinite; }
+        .log-bloodmoon { color: #ff0000; text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; animation: bloodPulse 0.8s infinite; }
         .win-text { color: #00ff88; }
         .lose-text { color: #ff5252; }
 
-        .controls { margin: 20px 0; }
-        button { padding: 12px 20px; font-size: 16px; cursor: pointer; border-radius: 10px; border: none; margin: 5px; font-weight: bold; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        @keyframes bloodPulse { 0% { opacity: 1; text-shadow: 0 0 10px #ff0000; } 50% { opacity: 0.7; text-shadow: 0 0 25px #ff0000, 0 0 40px #8b0000; } 100% { opacity: 1; text-shadow: 0 0 10px #ff0000; } }
+        @keyframes bloodmoonGlow { 0% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } 50% { border-color: #ff4444; box-shadow: 0 0 25px #ff0000, 0 0 40px #8b0000; } 100% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } }
+
+        .bloodmoon-banner {
+            display: none; background: linear-gradient(90deg, #8b0000, #ff0000, #8b0000);
+            color: white; padding: 8px; font-size: 16px; font-weight: bold;
+            text-shadow: 0 0 10px #ff0000; animation: bloodPulse 1.5s infinite;
+            border-bottom: 2px solid #ff0000; flex-shrink: 0;
+        }
+        .bloodmoon-banner.active { display: block; }
+
+        .qty-selector { 
+            display: inline-flex; background: rgba(0,0,0,0.4); padding: 8px; gap: 5px; 
+            border: 2px solid #2196f3; border-radius: 10px; margin-bottom: 15px;
+        }
+        .btn-qty { 
+            width: 45px; height: 45px; background: #2c3e50; color: white; 
+            border: 2px solid #555; border-radius: 6px; cursor: pointer; 
+            font-size: 18px; font-weight: bold; transition: 0.2s; 
+        }
+        .btn-qty:hover { background: #34495e; border-color: #bbb; }
+        .btn-qty.active { background: #2196f3; border-color: white; box-shadow: 0 0 10px #2196f3; color: white; }
+
+        .controls { margin: 10px 0; }
+        button { padding: 10px 18px; font-size: 15px; cursor: pointer; border-radius: 10px; border: none; margin: 3px; font-weight: bold; }
         
-        .btn-battle { background: #ff5722; color: white; width: 200px; box-shadow: 0 4px #bf360c; }
+        .btn-battle { background: #ff5722; color: white; width: 180px; box-shadow: 0 4px #bf360c; }
         .btn-chest { background: #2196f3; color: white; box-shadow: 0 4px #0d47a1; }
+        .btn-royal { background: #ffc107; color: #3e2723; box-shadow: 0 4px #ffa000; }
         .btn-index { background: #607d8b; color: white; box-shadow: 0 4px #37474f; }
         
+        .btn-save { background: #4caf50; color: white; font-size: 12px; padding: 8px 15px; margin-top: 10px; }
+        .btn-load { background: #9c27b0; color: white; font-size: 12px; padding: 8px 15px; margin-top: 10px; }
+        
+        .main-deck { 
+            flex-grow: 1; overflow-y: auto; display: flex; flex-wrap: wrap; 
+            justify-content: center; gap: 10px; padding: 15px;
+            background: rgba(0,0,0,0.2); border-radius: 20px 20px 0 0; margin: 0 10px;
+        }
+
+        .main-deck::-webkit-scrollbar { width: 8px; }
+        .main-deck::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .main-deck::-webkit-scrollbar-thumb { background: #2196f3; border-radius: 10px; }
+
+        .card { width: 90px; height: 175px; background: #fff; border-radius: 8px; color: black; padding: 5px; font-size: 10px; border: 3px solid #666; display: flex; flex-direction: column; align-items: center; position: relative; flex-shrink: 0; }
+        .card img { width: 100%; height: 50px; object-fit: contain; }
+        .lvl-badge { position: absolute; top: -8px; right: -8px; background: #e91e63; color: white; padding: 2px 4px; border-radius: 10px; font-size: 9px; border: 2px solid white; font-weight: bold; z-index: 5; }
+        
+        .card.is-diamond { border-color: #00e5ff !important; box-shadow: 0 0 12px #00e5ff; background: linear-gradient(135deg, #fff 0%, #e1f5fe 100%); }
+        .card.is-golden { border-color: #ffd700 !important; box-shadow: 0 0 10px #ffd700; background: linear-gradient(135deg, #fff 0%, #fff9c4 100%); }
+        .card.is-champion { border-color: #ff00ff !important; box-shadow: 0 0 15px #ff00ff; background: linear-gradient(135deg, #fff 0%, #f3e5f5 100%); animation: borderGlow 2s infinite linear; }
+        .card.is-bloodmoon { border-color: #ff0000 !important; box-shadow: 0 0 15px #ff0000, 0 0 30px #8b0000; background: linear-gradient(135deg, #fff 0%, #ffcdd2 100%); animation: bloodmoonGlow 2s infinite; }
+        
+        @keyframes borderGlow { 0% { border-color: #ff00ff; } 50% { border-color: #ffd700; } 100% { border-color: #ff00ff; } }
+
+        .diamond-tag { background: #00e5ff; color: #01579b; width: 100%; font-weight: bold; font-size: 8px; padding: 1px 0; border-radius: 3px; margin-top: 2px; }
+        .golden-tag { background: #ffd700; color: #795548; width: 100%; font-weight: bold; font-size: 8px; padding: 1px 0; border-radius: 3px; margin-top: 2px; }
+        .champion-tag { background: linear-gradient(to right, #ff00ff, #ffd700); color: white; width: 100%; font-weight: bold; font-size: 8px; padding: 1px 0; border-radius: 3px; margin-top: 2px; }
+        .bloodmoon-tag { background: linear-gradient(to right, #8b0000, #ff0000); color: white; width: 100%; font-weight: bold; font-size: 8px; padding: 1px 0; border-radius: 3px; margin-top: 2px; }
+        
+        .chest-source { font-size: 7px; color: #555; margin-top: 2px; font-weight: bold; text-transform: uppercase; }
+        .pwr { color: #2196f3; font-weight: bold; font-size: 11px; margin-top: auto; }
+        .not-owned { opacity: 0.2; filter: grayscale(1); }
+
         .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
         .modal-content { background: #1565c0; margin: 2% auto; padding: 20px; border: 3px solid #fff; width: 90%; max-width: 500px; border-radius: 20px; position: relative; }
-        .scroll-container { max-height: 450px; overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px; }
-        .index-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .scroll-container { max-height: 400px; overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px; }
+        
+        .index-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
         .tab-btn { background: #0d47a1; color: white; padding: 8px 15px; font-size: 12px; border: 2px solid transparent; border-radius: 5px; cursor: pointer; }
         .tab-btn.active { border-color: #ffd700; background: #1976d2; }
-        .card { width: 95px; height: 185px; background: #fff; border-radius: 8px; color: black; padding: 5px; font-size: 11px; border: 3px solid #666; display: flex; flex-direction: column; align-items: center; position: relative; }
-        .card img { width: 100%; height: 55px; object-fit: contain; }
-        .lvl-badge { position: absolute; top: -8px; right: -8px; background: #e91e63; color: white; padding: 2px 4px; border-radius: 10px; font-size: 10px; border: 2px solid white; font-weight: bold; z-index: 5; }
-        .card.golden-style { border-color: #ffd700 !important; box-shadow: 0 0 10px #ffd700; background: linear-gradient(135deg, #fff 0%, #fff9c4 100%); }
-        .golden-tag { background: #ffd700; color: #795548; width: 100%; font-weight: bold; font-size: 9px; padding: 2px 0; border-radius: 3px; margin-top: 2px; }
-        .pwr { color: #2196f3; font-weight: bold; font-size: 12px; margin-top: auto; }
-        .not-owned { opacity: 0.2; filter: grayscale(1); }
-        .main-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 15px; }
     </style>
 </head>
 <body>
+
+    <div class="bloodmoon-banner" id="bloodmoon-banner">
+        🌑 BLOOD MOON EVENT ACTIVE! All mutations X2! 🌑
+        <div id="bloodmoon-timer" style="font-size: 13px;"></div>
+    </div>
 
     <div class="stats">
         <div id="gold">💰 0</div>
@@ -61,16 +116,31 @@
         <div id="wins">🏆 0</div>
     </div>
 
-    <div class="arena" id="arena-box">
-        <div id="arena-msg">ARENA</div>
-        <div id="enemy-info" style="font-size: 12px;">Enemy Power: 0</div>
-        <div id="chest-log"></div>
-    </div>
+    <div class="top-section">
+        <div class="arena" id="arena-box">
+            <div id="arena-msg">ARENA</div>
+            <div id="enemy-info" style="font-size: 12px;">Enemy Power: 15</div>
+            <div id="chest-log"></div>
+        </div>
 
-    <div class="controls">
-        <button class="btn-battle" id="battle-btn" onclick="battle()">В БОЙ!</button><br>
-        <button class="btn-chest" onclick="openChest()">СУНДУК (50 💰)</button>
-        <button class="btn-index" onclick="toggleIndex(true)">ИНДЕКС</button>
+        <div class="qty-selector">
+            <button class="btn-qty active" onclick="setOpenQty(1)">1</button>
+            <button class="btn-qty" onclick="setOpenQty(2)">2</button>
+            <button class="btn-qty" onclick="setOpenQty(3)">3</button>
+            <button class="btn-qty" onclick="setOpenQty(4)">4</button>
+            <button class="btn-qty" onclick="setOpenQty(5)">5</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn-battle" id="battle-btn" onclick="battle()">В БОЙ!</button><br>
+            <button class="btn-chest" id="base-btn-label" onclick="openChest()">СУНДУК (50 💰)</button>
+            <button class="btn-royal" id="royal-btn-label" onclick="openRoyalChest()">КОРОЛЕВСКИЙ (75 💰)</button>
+            <button class="btn-index" onclick="toggleIndex(true)">ИНДЕКС</button>
+            <br>
+            <button class="btn-save" onclick="exportSave()">💾 СКАЧАТЬ СЕЙВ</button>
+            <button class="btn-load" onclick="document.getElementById('importFile').click()">📂 ЗАГРУЗИТЬ СЕЙВ</button>
+            <input type="file" id="importFile" style="display:none" onchange="importSave(event)" accept=".json">
+        </div>
     </div>
 
     <div class="main-deck" id="main-deck-display"></div>
@@ -78,182 +148,414 @@
     <div id="index-modal" class="modal">
         <div class="modal-content">
             <span style="position:absolute; right:15px; top:10px; cursor:pointer; font-size:30px;" onclick="toggleIndex(false)">&times;</span>
-            <h2 id="index-title" style="margin-bottom: 10px;">INDEX</h2>
+            <h2 id="index-title" style="margin-bottom: 10px;">ИНДЕКС КАРТ</h2>
             <div class="index-tabs">
                 <button id="tab-normal" class="tab-btn active" onclick="setIndexTab('normal')">NORMAL</button>
                 <button id="tab-gold" class="tab-btn" style="color:#ffd700" onclick="setIndexTab('gold')">GOLDEN</button>
+                <button id="tab-diamond" class="tab-btn" style="color:#00e5ff" onclick="setIndexTab('diamond')">DIAMOND</button>
+                <button id="tab-bloodmoon" class="tab-btn" style="color:#ff0000" onclick="setIndexTab('bloodmoon')">BLOODMOON</button>
             </div>
-            <div id="index-stats" style="font-size: 14px; margin-bottom: 5px;">Found: 0/19</div>
+            <div id="index-stats" style="font-size: 14px; margin-bottom: 5px;">Собрано: 0/0</div>
             <div id="bonus-status" style="font-size: 12px; margin-bottom: 15px; font-weight: bold; border: 1px dashed #ffd700; padding: 8px; min-height: 20px;"></div>
             <div class="scroll-container" id="index-scroll"></div>
         </div>
     </div>
 
     <script>
-        const cardPool = [
-            { id: 1, name: "Knight", power: 10, type: "common", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/ab/KnightCard.png" },
-            { id: 2, name: "Archers", power: 10, type: "common", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/ArchersCard.png" },
-            { id: 3, name: "Goblins", power: 8, type: "common", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3e/GoblinsCard.png" },
-            { id: 13, name: "Skeletons", power: 7, type: "common", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/53/SkeletonsCard.png" },
-            { id: 4, name: "Giant", power: 30, type: "rare", img: "https://vignette.wikia.nocookie.net/clashroyale/images/7/7b/GiantCard.png" },
-            { id: 5, name: "Hog Rider", power: 35, type: "rare", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b7/HogRiderCard.png" },
-            { id: 6, name: "Musketeer", power: 32, type: "rare", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/1e/MusketeerCard.png" },
-            { id: 14, name: "Wizard", power: 40, type: "rare", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/af/WizardCard.png" },
-            { id: 7, name: "Prince", power: 60, type: "epic", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/PrinceCard.png" },
-            { id: 8, name: "Baby Dragon", power: 55, type: "epic", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c5/BabyDragonCard.png" },
-            { id: 9, name: "Witch", power: 58, type: "epic", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a2/WitchCard.png" },
-            { id: 15, name: "P.E.K.K.A", power: 85, type: "epic", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b5/PEKKACard.png" },
-            { id: 17, name: "Executioner", power: 90, type: "epic", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/0a/ExecutionerCard.png" },
-            { id: 10, name: "Mega Knight", power: 120, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/0d/MegaKnightCard.png" },
-            { id: 11, name: "Sparky", power: 150, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/ca/SparkyCard.png" },
-            { id: 12, name: "Electro Wizard", power: 130, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d3/ElectroWizardCard.png" },
-            { id: 16, name: "The Log", power: 110, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/7/72/TheLogCard.png" },
-            { id: 18, name: "Lumberjack", power: 160, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b2/LumberjackCard.png" },
-            { id: 19, name: "Princess", power: 145, type: "legendary", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/12/PrincessCard.png" }
+        // === ALL CARDS (Real Clash Royale cards) ===
+        const baseCardPool = [
+            // COMMON CARDS
+            { id: 1, name: "Knight", power: 10, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/ab/KnightCard.png" },
+            { id: 2, name: "Archers", power: 10, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/ArchersCard.png" },
+            { id: 3, name: "Goblins", power: 8, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3e/GoblinsCard.png" },
+            { id: 13, name: "Skeletons", power: 7, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/53/SkeletonsCard.png" },
+            { id: 22, name: "Zap", power: 9, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d3/ZapCard.png" },
+            { id: 36, name: "Minions", power: 12, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/15/MinionsCard.png" },
+            { id: 42, name: "Bomber", power: 9, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/4/4e/BomberCard.png" },
+            { id: 43, name: "Bats", power: 6, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/2/2d/BatsCard.png" },
+            { id: 44, name: "Spear Goblins", power: 7, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/bd/SpearGoblinsCard.png" },
+            { id: 45, name: "Fire Spirit", power: 8, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/8/88/FireSpiritCard.png" },
+            { id: 46, name: "Giant Snowball", power: 8, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/15/GiantSnowballCard.png" },
+            { id: 47, name: "Ice Spirit", power: 7, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b8/IceSpiritCard.png" },
+            { id: 48, name: "Arrows", power: 11, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d3/ArrowsCard.png" },
+            { id: 49, name: "Cannon", power: 10, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/33/CannonCard.png" },
+            { id: 50, name: "Goblin Gang", power: 11, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/5a/GoblinGangCard.png" },
+            { id: 51, name: "Mortar", power: 12, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/f/fd/MortarCard.png" },
+            { id: 52, name: "Tesla", power: 13, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b1/TeslaCard.png" },
+            { id: 53, name: "Royal Giant", power: 14, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/09/RoyalGiantCard.png" },
+            { id: 54, name: "Barbarians", power: 13, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c4/BarbariansCard.png" },
+            { id: 55, name: "Minion Horde", power: 14, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/4/4a/MinionHordeCard.png" },
+            { id: 56, name: "Royal Recruits", power: 15, type: "common", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/4/42/RoyalRecruitsCard.png" },
+            // RARE CARDS
+            { id: 4, name: "Giant", power: 30, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/7/7b/GiantCard.png" },
+            { id: 5, name: "Hog Rider", power: 35, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b7/HogRiderCard.png" },
+            { id: 6, name: "Musketeer", power: 32, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/1e/MusketeerCard.png" },
+            { id: 14, name: "Wizard", power: 40, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/af/WizardCard.png" },
+            { id: 23, name: "Valkyrie", power: 38, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d0/ValkyrieCard.png" },
+            { id: 37, name: "Fireball", power: 42, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/2/21/FireballCard.png" },
+            { id: 57, name: "Mini P.E.K.K.A", power: 33, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/1d/MiniPEKKACard.png" },
+            { id: 58, name: "Tombstone", power: 28, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/6/6c/TombstoneCard.png" },
+            { id: 59, name: "Mega Minion", power: 30, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/e9/MegaMinionCard.png" },
+            { id: 60, name: "Dart Goblin", power: 29, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b5/DartGoblinCard.png" },
+            { id: 61, name: "Earthquake", power: 35, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/52/EarthquakeCard.png" },
+            { id: 62, name: "Goblin Cage", power: 31, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/e0/GoblinCageCard.png" },
+            { id: 63, name: "Ice Golem", power: 27, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/15/IceGolemCard.png" },
+            { id: 64, name: "Rocket", power: 45, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a3/RocketCard.png" },
+            { id: 65, name: "Elixir Collector", power: 26, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c9/ElixirCollectorCard.png" },
+            { id: 66, name: "Flying Machine", power: 34, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/cc/FlyingMachineCard.png" },
+            { id: 67, name: "Furnace", power: 32, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a0/FurnaceCard.png" },
+            { id: 68, name: "Zappies", power: 30, type: "rare", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/cb/ZappiesCard.png" },
+            // EPIC CARDS
+            { id: 7, name: "Prince", power: 60, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/PrinceCard.png" },
+            { id: 8, name: "Baby Dragon", power: 55, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c5/BabyDragonCard.png" },
+            { id: 9, name: "Witch", power: 58, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a2/WitchCard.png" },
+            { id: 15, name: "P.E.K.K.A", power: 85, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b5/PEKKACard.png" },
+            { id: 17, name: "Executioner", power: 90, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/0a/ExecutionerCard.png" },
+            { id: 24, name: "Balloon", power: 95, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/BalloonCard.png" },
+            { id: 38, name: "Giant Skeleton", power: 82, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/bc/GiantSkeletonCard.png" },
+            { id: 69, name: "Goblin Barrel", power: 55, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3d/GoblinBarrelCard.png" },
+            { id: 70, name: "Freeze", power: 65, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/6/68/FreezeCard.png" },
+            { id: 71, name: "Poison", power: 70, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/9/9c/PoisonCard.png" },
+            { id: 72, name: "Tornado", power: 62, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/4/40/TornadoCard.png" },
+            { id: 73, name: "Golem", power: 88, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/33/GolemCard.png" },
+            { id: 74, name: "X-Bow", power: 78, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a5/X-BowCard.png" },
+            { id: 75, name: "Mirror", power: 50, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d4/MirrorCard.png" },
+            { id: 76, name: "Guards", power: 60, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/ed/GuardsCard.png" },
+            { id: 77, name: "Clone", power: 52, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3c/CloneCard.png" },
+            { id: 78, name: "Bowler", power: 75, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/08/BowlerCard.png" },
+            { id: 79, name: "Hunter", power: 72, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c9/HunterCard.png" },
+            { id: 80, name: "Goblin Drill", power: 68, type: "epic", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a2/GoblinDrillCard.png" },
+            // LEGENDARY CARDS
+            { id: 10, name: "Mega Knight", power: 120, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/0d/MegaKnightCard.png" },
+            { id: 11, name: "Sparky", power: 150, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/ca/SparkyCard.png" },
+            { id: 12, name: "Electro Wizard", power: 130, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d3/ElectroWizardCard.png" },
+            { id: 16, name: "The Log", power: 110, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/7/72/TheLogCard.png" },
+            { id: 18, name: "Lumberjack", power: 160, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b2/LumberjackCard.png" },
+            { id: 19, name: "Princess", power: 145, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/1/12/PrincessCard.png" },
+            { id: 20, name: "Night Witch", power: 135, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a0/NightWitchCard.png" },
+            { id: 21, name: "Bandit", power: 115, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b6/BanditCard.png" },
+            { id: 81, name: "Inferno Dragon", power: 140, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/57/InfernoDragonCard.png" },
+            { id: 82, name: "Miner", power: 125, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/ec/MinerCard.png" },
+            { id: 83, name: "Ice Wizard", power: 118, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c2/IceWizardCard.png" },
+            { id: 84, name: "Graveyard", power: 155, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/dd/GraveyardCard.png" },
+            { id: 85, name: "Fisherman", power: 128, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/5/5e/FishermanCard.png" },
+            { id: 86, name: "Mother Witch", power: 132, type: "legendary", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/2/2e/MotherWitchCard.png" },
+            // CHAMPION CARDS
+            { id: 41, name: "Little Prince", power: 250, type: "champion", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/d/d8/LittlePrinceCard.png" },
+            { id: 87, name: "Mighty Miner", power: 260, type: "champion", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b5/MightyMinerCard.png" },
+            { id: 88, name: "Skeleton King", power: 270, type: "champion", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3c/SkeletonKingCard.png" },
+            { id: 89, name: "Monk", power: 255, type: "champion", source: "base", img: "https://vignette.wikia.nocookie.net/clashroyale/images/2/2a/MonkCard.png" }
         ];
 
-        const SAVE_KEY = 'clash_royale_final_stable';
-        let game = { gold: 200, wins: 0, levels: {}, golden: {}, totalPower: 0, ownedPercent: 0 };
-        let currentTab = 'normal';
+        const royalExclusivePool = [
+            { id: 25, name: "Elite Barbs", power: 25, type: "common", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/7/7f/EliteBarbariansCard.png" },
+            { id: 34, name: "Skeleton Dragons", power: 20, type: "common", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b4/SkeletonDragonsCard.png" },
+            { id: 39, name: "Electro Spirit", power: 15, type: "common", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/2/2e/ElectroSpiritCard.png" },
+            { id: 90, name: "Heal Spirit", power: 16, type: "common", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3c/HealSpiritCard.png" },
+            { id: 35, name: "Battle Ram", power: 45, type: "rare", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/e4/BattleRamCard.png" },
+            { id: 91, name: "Three Musketeers", power: 48, type: "rare", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a4/ThreeMusketeerCard.png" },
+            { id: 92, name: "Cannon Cart", power: 38, type: "rare", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/ca/CannonCartCard.png" },
+            { id: 32, name: "Electro Giant", power: 98, type: "epic", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/c2/ElectroGiantCard.png" },
+            { id: 33, name: "Dark Prince", power: 88, type: "epic", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/b/b9/DarkPrinceCard.png" },
+            { id: 93, name: "Lightning", power: 80, type: "epic", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/0/09/LightningCard.png" },
+            { id: 94, name: "Rage", power: 55, type: "epic", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3c/RageCard.png" },
+            { id: 26, name: "Ram Rider", power: 125, type: "legendary", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/e/ed/RamRiderCard.png" },
+            { id: 28, name: "Magic Archer", power: 110, type: "legendary", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a2/MagicArcherCard.png" },
+            { id: 29, name: "Lava Hound", power: 140, type: "legendary", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/6/62/LavaHoundCard.png" },
+            { id: 40, name: "Royal Ghost", power: 138, type: "legendary", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/cf/RoyalGhostCard.png" },
+            { id: 95, name: "Phantom", power: 142, type: "legendary", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/c/cf/RoyalGhostCard.png" },
+            { id: 30, name: "Golden Knight", power: 240, type: "champion", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/a/a2/GoldenKnightCard.png" },
+            { id: 31, name: "Archer Queen", power: 245, type: "champion", source: "royal", img: "https://vignette.wikia.nocookie.net/clashroyale/images/3/3b/ArcherQueenCard.png" }
+        ];
 
-        function loadGame() {
-            const saved = localStorage.getItem(SAVE_KEY);
-            if (saved) { game = {...game, ...JSON.parse(saved)}; }
-            updateUI();
+        const cardPool = [...baseCardPool, ...royalExclusivePool].sort((a, b) => a.id - b.id);
+
+        // Rarity chances for weighted card selection
+        const rarityChances = {
+            common: 69,
+            rare: 25,
+            epic: 7.5,
+            legendary: 2.5,
+            champion: 0.5
+        };
+
+        // Mutation chances
+        const mutationChances = {
+            gold: 35,
+            diamond: 25,
+            bloodmoon: 20
+        };
+
+        let game = { gold: 200, wins: 0, levels: {}, golden: {}, diamond: {}, bloodmoon: {} };
+        let openQty = 1;
+        let currentTab = 'normal';
+        let isBloodmoonActive = false;
+
+        // === BLOODMOON EVENT SYSTEM ===
+        function checkBloodmoon() {
+            const now = new Date();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            // Event starts at :00 and :30, lasts 5 minutes
+            const inFirstWindow = minutes >= 0 && minutes < 5;
+            const inSecondWindow = minutes >= 30 && minutes < 35;
+            const shouldBeActive = inFirstWindow || inSecondWindow;
+
+            if (shouldBeActive !== isBloodmoonActive) {
+                isBloodmoonActive = shouldBeActive;
+                updateBloodmoonVisuals();
+            }
+
+            if (isBloodmoonActive) {
+                let remaining;
+                if (inFirstWindow) {
+                    remaining = (4 - minutes) * 60 + (60 - seconds);
+                } else {
+                    remaining = (34 - minutes) * 60 + (60 - seconds);
+                }
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                document.getElementById('bloodmoon-timer').innerText = 
+                    `Time remaining: ${mins}:${secs.toString().padStart(2, '0')}`;
+            }
         }
 
-        function saveGame() { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); }
+        function updateBloodmoonVisuals() {
+            const body = document.body;
+            const arena = document.getElementById('arena-box');
+            const banner = document.getElementById('bloodmoon-banner');
+
+            if (isBloodmoonActive) {
+                body.classList.add('bloodmoon-active');
+                arena.classList.add('bloodmoon-arena');
+                banner.classList.add('active');
+            } else {
+                body.classList.remove('bloodmoon-active');
+                arena.classList.remove('bloodmoon-arena');
+                banner.classList.remove('active');
+            }
+        }
+
+        // Check bloodmoon every second
+        setInterval(checkBloodmoon, 1000);
+        checkBloodmoon();
+
+        function setOpenQty(n) {
+            openQty = n;
+            document.querySelectorAll('.btn-qty').forEach((btn, i) => btn.classList.toggle('active', i + 1 === n));
+            document.getElementById('base-btn-label').innerText = `СУНДУК (${50 * n} 💰)`;
+            document.getElementById('royal-btn-label').innerText = `КОРОЛЕВСКИЙ (${75 * n} 💰)`;
+        }
+
+        // --- SAVE / LOAD ---
+        function exportSave() {
+            const dataStr = JSON.stringify(game);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', 'clash_royale_save.json');
+            linkElement.click();
+        }
+
+        function importSave(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    game = JSON.parse(e.target.result);
+                    if (!game.bloodmoon) game.bloodmoon = {};
+                    fastUpdateUI();
+                    alert("Сейв успешно загружен!");
+                } catch (err) { alert("Ошибка файла!"); }
+            };
+            reader.readAsText(file);
+        }
 
         function calculatePower(cardId, basePower) {
             let lvl = game.levels[cardId] || 0;
-            return lvl === 0 ? 0 : Math.floor(basePower * (1 + (lvl - 1) * 0.15));
+            if (lvl === 0) return 0;
+            let mult = 1;
+            if (game.golden[cardId]) mult += 0.5;
+            if (game.diamond[cardId]) mult += 1.0;
+            if (game.bloodmoon[cardId]) mult += 2.0; // Bloodmoon gives X2
+            return Math.floor(basePower * (1 + (lvl - 1) * 0.15) * mult);
         }
 
-        function updateUI() {
+        function fastUpdateUI() {
             document.getElementById('gold').innerText = `💰 ${game.gold}`;
             document.getElementById('wins').innerText = `🏆 ${game.wins}`;
-            let currentPower = 0;
-            let ownedCount = 0;
-            const deckDiv = document.getElementById('main-deck-display');
-            deckDiv.innerHTML = "";
-            cardPool.forEach(card => {
-                if (game.levels[card.id] > 0) {
-                    ownedCount++;
-                    currentPower += calculatePower(card.id, card.power);
-                    deckDiv.innerHTML += renderCardHTML(card, true);
-                }
-            });
-            game.totalPower = currentPower;
-            game.ownedPercent = (ownedCount / cardPool.length) * 100;
-            document.getElementById('power-stat').innerText = `⚔️ ${game.totalPower}`;
+            
+            let totalPwr = 0;
+            cardPool.forEach(c => { if(game.levels[c.id]) totalPwr += calculatePower(c.id, c.power); });
+            game.totalPower = totalPwr;
+            document.getElementById('power-stat').innerText = `⚔️ ${totalPwr}`;
             document.getElementById('enemy-info').innerText = `Enemy Power: ${15 + (game.wins * 5)}`;
-            saveGame(); // АВТОСОХРАНЕНИЕ ТУТ
+            
+            const deckDiv = document.getElementById('main-deck-display');
+            deckDiv.innerHTML = cardPool.filter(c => game.levels[c.id]).map(c => renderCardHTML(c, true)).join('');
+
+            document.getElementById('index-title').innerText = `ИНДЕКС КАРТ (${cardPool.length})`;
+            localStorage.setItem('clash_save_full_v2', JSON.stringify(game)); 
         }
 
-        function renderCardHTML(card, isOwned, checkGolden = false) {
-            const lvl = game.levels[card.id] || 0;
+        function renderCardHTML(card, isOwned, tabFilter = 'normal') {
             const isGolden = game.golden[card.id];
-            let extraClass = (!isOwned || (checkGolden && !isGolden)) ? "not-owned" : "";
-            let pwrDisp = isOwned ? calculatePower(card.id, card.power) : card.power;
-            return `<div class="card ${card.type} ${isGolden ? 'golden-style' : ''} ${extraClass}">
-                ${isOwned ? `<div class="lvl-badge">lvl ${lvl}</div>` : ''}
-                <div class="rarity-label">${card.type.toUpperCase()}</div>
-                <img src="${card.img}"><b style="font-size: 10px;">${card.name}</b>
+            const isDiamond = game.diamond[card.id];
+            const isBloodmoon = game.bloodmoon[card.id];
+            const isChampion = card.type === "champion";
+
+            let extraClass = "";
+            if (!isOwned) extraClass = "not-owned";
+            else if (tabFilter === 'gold' && !isGolden) extraClass = "not-owned";
+            else if (tabFilter === 'diamond' && !isDiamond) extraClass = "not-owned";
+            else if (tabFilter === 'bloodmoon' && !isBloodmoon) extraClass = "not-owned";
+
+            if (isChampion) extraClass += " is-champion";
+
+            let cardClass = "";
+            if (isBloodmoon) cardClass = "is-bloodmoon";
+            else if (isDiamond) cardClass = "is-diamond";
+            else if (isGolden) cardClass = "is-golden";
+
+            return `<div class="card ${cardClass} ${extraClass}">
+                ${isOwned ? `<div class="lvl-badge">lvl ${game.levels[card.id]}</div>` : ''}
+                <div class="rarity-label" style="font-weight:bold; color:${
+                    isChampion ? '#ff00ff' : 
+                    card.type === 'legendary' ? '#ffa500' : 
+                    card.type === 'epic' ? '#9c27b0' : 
+                    card.type === 'rare' ? '#2196f3' : '#888'
+                }; font-size:8px">${card.type.toUpperCase()}</div>
+                <img src="${card.img}">
+                <b style="font-size: 9px; line-height: 1;">${card.name}</b>
+                ${isBloodmoon ? `<div class="bloodmoon-tag">🌑 BLOODMOON</div>` : ''}
+                ${isDiamond ? `<div class="diamond-tag">💎 DIAMOND</div>` : ''}
                 ${isGolden ? `<div class="golden-tag">✨ GOLDEN</div>` : ''}
-                <span class="pwr">⚔️ ${pwrDisp}</span>
+                ${isChampion ? `<div class="champion-tag">🏆 CHAMPION</div>` : ''}
+                <span class="pwr">⚔️ ${isOwned ? calculatePower(card.id, card.power) : card.power}</span>
             </div>`;
+        }
+
+        // Weighted rarity selection
+        function pickCardByRarity(pool) {
+            const roll = Math.random() * 100;
+            let rarity;
+            if (roll < rarityChances.common) rarity = "common";
+            else if (roll < rarityChances.common + rarityChances.rare) rarity = "rare";
+            else if (roll < rarityChances.common + rarityChances.rare + rarityChances.epic) rarity = "epic";
+            else if (roll < rarityChances.common + rarityChances.rare + rarityChances.epic + rarityChances.legendary) rarity = "legendary";
+            else rarity = "champion";
+
+            const filtered = pool.filter(c => c.type === rarity);
+            if (filtered.length === 0) {
+                // Fallback: pick any card from pool
+                return pool[Math.floor(Math.random() * pool.length)];
+            }
+            return filtered[Math.floor(Math.random() * filtered.length)];
         }
 
         function battle() {
             let enemy = 15 + (game.wins * 5);
             const btn = document.getElementById('battle-btn');
             const msg = document.getElementById('arena-msg');
-            btn.disabled = true;
-            msg.className = "";
-            msg.innerText = "BATTLE...";
-
+            btn.disabled = true; msg.innerText = "BATTLE...";
+            
             setTimeout(() => {
                 if (game.totalPower >= enemy || Math.random() <= 0.1) {
                     let reward = 100;
-                    if (game.ownedPercent >= 75) reward += 25;
-                    const goldOwned = cardPool.filter(c => game.golden[c.id]).length;
-                    if ((goldOwned / cardPool.length) * 100 >= 75) reward += 25;
-
-                    game.gold += reward;
-                    game.wins++;
-                    msg.innerText = "VICTORY!";
-                    msg.classList.add('win-text');
+                    let total = cardPool.length;
+                    if (cardPool.filter(c => game.levels[c.id]).length / total >= 0.75) reward += 25;
+                    if (cardPool.filter(c => game.golden[c.id]).length / total >= 0.75) reward += 25;
+                    if (cardPool.filter(c => game.diamond[c.id]).length / total >= 0.75) reward += 25;
+                    if (cardPool.filter(c => game.bloodmoon[c.id]).length / total >= 0.75) reward += 50;
+                    game.gold += reward; game.wins++;
+                    msg.innerText = "VICTORY! +" + reward + " 💰"; msg.className = "win-text";
                 } else {
-                    msg.innerText = "DEFEAT!";
-                    msg.classList.add('lose-text');
+                    msg.innerText = "DEFEAT!"; msg.className = "lose-text";
                 }
-                btn.disabled = false;
-                updateUI();
+                btn.disabled = false; fastUpdateUI();
             }, 600);
         }
 
-        function openChest() {
-            if (game.gold < 50) return;
-            game.gold -= 50;
-            const roll = Math.random() * 100;
-            let rarity = roll <= 3 ? "legendary" : roll <= 13 ? "epic" : roll <= 38 ? "rare" : "common";
-            const cards = cardPool.filter(c => c.type === rarity);
-            const card = cards[Math.floor(Math.random() * cards.length)];
-            
-            let isGolden = false;
-            if (Math.random() <= 0.35) { game.golden[card.id] = true; game.gold += 20; isGolden = true; }
-            game.levels[card.id] = (game.levels[card.id] || 0) + 1;
+        function openChest() { if (game.gold < 50 * openQty) return; game.gold -= 50 * openQty; multiRoll(baseCardPool); }
+        function openRoyalChest() { if (game.gold < 75 * openQty) return; game.gold -= 75 * openQty; multiRoll(royalExclusivePool); }
 
-            // ТЕКСТ ВЫПАДЕНИЯ В АРЕНУ
+        function multiRoll(pool) {
+            let bestDrop = null;
+            const rank = { "normal": 1, "golden": 2, "diamond": 3, "bloodmoon": 4, "champion": 5 };
+            for (let i = 0; i < openQty; i++) {
+                let card = pickCardByRarity(pool);
+                game.levels[card.id] = (game.levels[card.id] || 0) + 1;
+                let dropType = "normal";
+                if (card.type === "champion") {
+                    dropType = "champion";
+                } else {
+                    const mutRoll = Math.random() * 100;
+                    if (mutRoll < mutationChances.bloodmoon) {
+                        game.bloodmoon[card.id] = true;
+                        dropType = "bloodmoon";
+                    } else if (mutRoll < mutationChances.bloodmoon + mutationChances.diamond) {
+                        game.diamond[card.id] = true;
+                        dropType = "diamond";
+                    } else if (mutRoll < mutationChances.bloodmoon + mutationChances.diamond + mutationChances.gold) {
+                        game.golden[card.id] = true;
+                        dropType = "golden";
+                    }
+                }
+                // During bloodmoon event, all mutations become X2 (double the power bonus is already in calculatePower)
+                // Also during bloodmoon, if no mutation was rolled, give a free golden mutation
+                if (isBloodmoonActive && dropType === "normal" && card.type !== "champion") {
+                    game.golden[card.id] = true;
+                    dropType = "golden";
+                }
+                if (!bestDrop || rank[dropType] > rank[bestDrop.type]) bestDrop = { name: card.name, type: dropType };
+            }
             const log = document.getElementById('chest-log');
-            log.innerText = "Dropped: " + (isGolden ? "✨ " : "") + card.name;
-            log.className = isGolden ? "log-golden" : "";
-
-            updateUI();
+            let pref = "";
+            switch(bestDrop.type) {
+                case "champion": pref = "🏆 CHAMP: "; break;
+                case "bloodmoon": pref = "🌑 BLOOD: "; break;
+                case "diamond": pref = "💎 DIAM: "; break;
+                case "golden": pref = "✨ GOLD: "; break;
+                default: pref = "Выпало: ";
+            }
+            log.innerText = pref + bestDrop.name + (openQty > 1 ? ` (x${openQty})` : "");
+            log.className = "log-" + bestDrop.type;
+            fastUpdateUI();
         }
 
-        function setIndexTab(tab) {
-            currentTab = tab;
-            document.getElementById('tab-normal').classList.toggle('active', tab === 'normal');
-            document.getElementById('tab-gold').classList.toggle('active', tab === 'gold');
-            renderIndex();
-        }
-
+        function toggleIndex(show) { document.getElementById('index-modal').style.display = show ? 'block' : 'none'; if(show) renderIndex(); }
+        function setIndexTab(tab) { currentTab = tab; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); renderIndex(); }
+        
         function renderIndex() {
             const container = document.getElementById('index-scroll');
-            const isGoldTab = currentTab === 'gold';
-            const goldOwned = cardPool.filter(c => game.golden[c.id]).length;
-            const goldPercent = (goldOwned / cardPool.length) * 100;
             const bonusStatus = document.getElementById('bonus-status');
-            
-            document.getElementById('index-stats').innerText = isGoldTab ? `Golden: ${goldOwned}/19` : `Found: ${cardPool.filter(c => game.levels[c.id] > 0).length}/19`;
-            
-            if (isGoldTab) {
-                if (goldPercent >= 75) {
-                    bonusStatus.innerHTML = "✅ BONUS ACTIVE! You got +25% Gold!";
-                    bonusStatus.style.color = "#4caf50";
-                } else {
-                    bonusStatus.innerHTML = "Collect 75% golden cards, to get +25% Gold bonus";
-                    bonusStatus.style.color = "#ffeb3b";
-                }
+            let count = 0, total = cardPool.length, label = "";
+            if (currentTab === 'bloodmoon') { count = cardPool.filter(c => game.bloodmoon[c.id]).length; label = "Bloodmoon"; }
+            else if (currentTab === 'diamond') { count = cardPool.filter(c => game.diamond[c.id]).length; label = "Diamond"; }
+            else if (currentTab === 'gold') { count = cardPool.filter(c => game.golden[c.id]).length; label = "Golden"; }
+            else { count = cardPool.filter(c => game.levels[c.id]).length; label = "Normal"; }
+            const isAch = (count / total) >= 0.75;
+            document.getElementById('index-stats').innerText = `Собрано: ${count} из ${total}`;
+            if (currentTab === 'bloodmoon') {
+                bonusStatus.innerText = isAch ? `🌑 BLOODMOON БОНУС: +50 Золота!` : `Собери 75% Bloodmoon для +50 Золота`;
             } else {
-                if (game.ownedPercent >= 75) {
-                    bonusStatus.innerHTML = "✅ BONUS ACTIVE! You got +25% Gold!";
-                    bonusStatus.style.color = "#4caf50";
-                } else {
-                    bonusStatus.innerHTML = "Collect 75% cards, to get +25% Gold bonus";
-                    bonusStatus.style.color = "#ffeb3b";
-                }
+                bonusStatus.innerText = isAch ? `${label.toUpperCase()} БОНУС: +25 Золота!` : `Собери 75% ${label} для +25 Золота`;
             }
-            container.innerHTML = cardPool.map(c => renderCardHTML(c, game.levels[c.id] > 0, isGoldTab)).join('');
+            bonusStatus.style.color = isAch ? "#00ff88" : "#ffd700";
+            container.innerHTML = cardPool.map(c => renderCardHTML(c, game.levels[c.id] > 0, currentTab)).join('');
         }
 
-        function toggleIndex(show) {
-            document.getElementById('index-modal').style.display = show ? 'block' : 'none';
-            if(show) renderIndex();
+        // Load saved game
+        const saved = localStorage.getItem('clash_save_full_v2');
+        if (saved) { 
+            try { 
+                game = JSON.parse(saved);
+                if (!game.bloodmoon) game.bloodmoon = {};
+            } catch(e) {} 
         }
-
-        loadGame();
+        fastUpdateUI();
     </script>
 </body>
 </html>
