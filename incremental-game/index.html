@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crystal Clicker — Incremental Game</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes clickPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(138, 43, 226, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(138, 43, 226, 0.8), 0 0 60px rgba(138, 43, 226, 0.3); }
+        }
+        @keyframes starBurst {
+            0% { opacity: 1; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.5) rotate(180deg); }
+            100% { opacity: 0; transform: scale(2) rotate(360deg); }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #e0e0e0;
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 10px 15px 30px;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.5);
+            border-bottom: 2px solid #8a2be2;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .top-bar h1 {
+            font-size: 20px;
+            background: linear-gradient(90deg, #8a2be2, #da70d6, #8a2be2);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        .top-bar .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+        .top-bar .stats span { font-weight: bold; }
+        .stat-crystals { color: #da70d6; }
+        .stat-per-sec { color: #7fffd4; }
+
+        /* CRYSTAL SECTION */
+        .crystal-section {
+            text-align: center;
+            padding: 30px 10px 20px;
+        }
+        .crystal-count {
+            font-size: 42px;
+            font-weight: bold;
+            color: #da70d6;
+            text-shadow: 0 0 20px rgba(218, 112, 214, 0.5);
+            margin-bottom: 5px;
+        }
+        .per-second {
+            font-size: 16px;
+            color: #7fffd4;
+            margin-bottom: 20px;
+        }
+        .crystal-btn-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .crystal-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid #8a2be2;
+            background: radial-gradient(circle at 35% 35%, #c77dff, #7b2ff7, #4a0e8f);
+            cursor: pointer;
+            font-size: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite, glow 2s ease-in-out infinite;
+            transition: transform 0.1s;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .crystal-btn:active {
+            animation: clickPop 0.15s ease-out;
+        }
+        .click-text {
+            position: absolute;
+            pointer-events: none;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+            animation: fadeUp 0.8s ease-out forwards;
+        }
+
+        /* CLICK POWER DISPLAY */
+        .click-power {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #b8b8b8;
+        }
+
+        /* PRESTIGE BAR */
+        .prestige-bar {
+            text-align: center;
+            margin: 10px 0 20px;
+        }
+        .prestige-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, #4a0e8f, #1a0033);
+            color: #ffd700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .prestige-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #6a1eaf, #2a0053);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+        .prestige-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .prestige-info {
+            font-size: 13px;
+            color: #b8b8b8;
+            margin-top: 6px;
+        }
+        .stardust-display {
+            color: #ffd700;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            border: 2px solid #444;
+            background: rgba(0,0,0,0.4);
+            color: #999;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #da70d6;
+            border-color: #8a2be2;
+            background: rgba(138, 43, 226, 0.15);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* UPGRADE CARDS */
+        .upgrade-card {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .upgrade-card:hover {
+            border-color: #8a2be2;
+            background: rgba(138, 43, 226, 0.08);
+        }
+        .upgrade-icon {
+            font-size: 36px;
+            width: 55px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .upgrade-info {
+            flex: 1;
+            margin-left: 12px;
+        }
+        .upgrade-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #e0e0e0;
+        }
+        .upgrade-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+        .upgrade-owned {
+            font-size: 12px;
+            color: #7fffd4;
+            margin-top: 4px;
+        }
+        .buy-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8a2be2, #6a1eaf);
+            color: white;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .buy-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #a040ff, #8a2be2);
+            box-shadow: 0 0 12px rgba(138, 43, 226, 0.5);
+        }
+        .buy-btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        /* ACHIEVEMENTS */
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid #333;
+        }
+        .achievement.unlocked {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.05);
+        }
+        .achievement-icon { font-size: 30px; }
+        .achievement-name { font-weight: bold; font-size: 14px; }
+        .achievement-desc { font-size: 12px; color: #999; }
+        .achievement-status {
+            margin-left: auto;
+            font-size: 20px;
+        }
+
+        /* STATS TAB */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #da70d6;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        /* SAVE NOTICE */
+        .save-notice {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(138, 43, 226, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .save-notice.show { opacity: 1; }
+
+        /* OFFLINE MODAL */
+        .offline-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+        }
+        .offline-modal.show { display: flex; }
+        .offline-box {
+            background: linear-gradient(135deg, #1a0033, #302b63);
+            border: 2px solid #8a2be2;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            max-width: 400px;
+        }
+        .offline-box h2 { color: #da70d6; margin-bottom: 10px; }
+        .offline-box .earnings { font-size: 28px; color: #ffd700; margin: 15px 0; }
+        .offline-box button {
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #8a2be2;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .crystal-count { font-size: 30px; }
+            .crystal-btn { width: 130px; height: 130px; font-size: 50px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; gap: 5px; }
+            .top-bar .stats { gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <h1>💎 Crystal Clicker</h1>
+        <div class="stats">
+            <span class="stat-crystals" id="topCrystals">💎 0</span>
+            <span class="stat-per-sec" id="topPerSec">⚡ 0/s</span>
+        </div>
+    </div>
+
+    <div class="game-container">
+
+        <!-- CRYSTAL CLICKER -->
+        <div class="crystal-section">
+            <div class="crystal-count" id="crystalCount">0</div>
+            <div class="per-second" id="perSecond">0 crystals per second</div>
+            <div class="crystal-btn-wrapper" id="crystalWrapper">
+                <div class="crystal-btn" id="crystalBtn" onclick="handleClick(event)">💎</div>
+            </div>
+            <div class="click-power" id="clickPower">+1 per click</div>
+        </div>
+
+        <!-- PRESTIGE -->
+        <div class="prestige-bar">
+            <div class="stardust-display" id="stardustDisplay">✨ Stardust: 0</div>
+            <button class="prestige-btn" id="prestigeBtn" onclick="prestige()" disabled>
+                ✨ Prestige (need 1,000,000 💎)
+            </button>
+            <div class="prestige-info" id="prestigeInfo">
+                Prestige resets progress but earns <b>Stardust</b> that boosts all production by 10% each.
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('generators')">⚙️ Generators</button>
+            <button class="tab-btn" onclick="switchTab('upgrades')">⬆️ Upgrades</button>
+            <button class="tab-btn" onclick="switchTab('achievements')">🏆 Achievements</button>
+            <button class="tab-btn" onclick="switchTab('stats')">📊 Stats</button>
+        </div>
+
+        <!-- GENERATORS -->
+        <div class="tab-content active" id="tab-generators"></div>
+
+        <!-- UPGRADES -->
+        <div class="tab-content" id="tab-upgrades"></div>
+
+        <!-- ACHIEVEMENTS -->
+        <div class="tab-content" id="tab-achievements"></div>
+
+        <!-- STATS -->
+        <div class="tab-content" id="tab-stats"></div>
+
+    </div>
+
+    <!-- SAVE NOTICE -->
+    <div class="save-notice" id="saveNotice">Game saved! 💾</div>
+
+    <!-- OFFLINE EARNINGS MODAL -->
+    <div class="offline-modal" id="offlineModal">
+        <div class="offline-box">
+            <h2>Welcome Back!</h2>
+            <p>While you were away, your generators earned:</p>
+            <div class="earnings" id="offlineEarnings">0</div>
+            <p style="color:#999;margin-bottom:15px;">crystals</p>
+            <button onclick="closeOfflineModal()">Collect!</button>
+        </div>
+    </div>
+
+<script>
+// ===================== GAME STATE =====================
+let game = {
+    crystals: 0,
+    totalCrystals: 0,
+    totalClicks: 0,
+    clickPower: 1,
+    stardust: 0,
+    totalPrestiges: 0,
+    generators: [0, 0, 0, 0, 0, 0, 0, 0],
+    upgrades: {},
+    achievements: {},
+    lastSave: Date.now()
+};
+
+// ===================== GENERATORS =====================
+const GENERATORS = [
+    { name: "Crystal Sprite",    icon: "🧚", baseCost: 15,     baseProd: 0.1,   desc: "A tiny fairy that mines crystals." },
+    { name: "Crystal Miner",     icon: "⛏️", baseCost: 100,    baseProd: 1,     desc: "A dedicated miner for your crystal cave." },
+    { name: "Crystal Golem",     icon: "🗿", baseCost: 1100,   baseProd: 8,     desc: "A stone giant that crushes crystal veins." },
+    { name: "Crystal Forge",     icon: "🔥", baseCost: 12000,  baseProd: 47,    desc: "Superheated forge crystallizing raw energy." },
+    { name: "Crystal Lab",       icon: "🔬", baseCost: 130000, baseProd: 260,   desc: "Scientists synthesize perfect crystals." },
+    { name: "Crystal Portal",    icon: "🌀", baseCost: 1.4e6,  baseProd: 1400,  desc: "Opens rifts to crystal dimensions." },
+    { name: "Crystal Singularity", icon: "🌌", baseCost: 2e7,  baseProd: 7800,  desc: "Warps spacetime to generate crystals." },
+    { name: "Crystal Deity",     icon: "👑", baseCost: 3.3e8,  baseProd: 44000, desc: "An ancient god devoted to crystal creation." }
+];
+
+// ===================== UPGRADES =====================
+const UPGRADES = [
+    { id: "click2x",      name: "Sharper Fingers",     icon: "👆", cost: 200,     desc: "Double click power.",             effect: () => { game.clickPower *= 2; } },
+    { id: "click5x",      name: "Crystal Gloves",      icon: "🧤", cost: 5000,    desc: "5x click power.",                 effect: () => { game.clickPower *= 5; } },
+    { id: "click10x",     name: "Diamond Hands",       icon: "💪", cost: 100000,  desc: "10x click power.",                effect: () => { game.clickPower *= 10; } },
+    { id: "sprite2x",     name: "Fairy Dust",           icon: "✨", cost: 1000,    desc: "Crystal Sprites produce 2x.",     effect: () => {} },
+    { id: "miner2x",      name: "Better Pickaxes",      icon: "⛏️", cost: 5000,   desc: "Crystal Miners produce 2x.",      effect: () => {} },
+    { id: "golem2x",      name: "Stone Polish",          icon: "💎", cost: 50000,  desc: "Crystal Golems produce 2x.",      effect: () => {} },
+    { id: "forge2x",      name: "Plasma Core",           icon: "⚡", cost: 500000, desc: "Crystal Forges produce 2x.",      effect: () => {} },
+    { id: "lab2x",        name: "Quantum Lens",          icon: "🔍", cost: 5e6,    desc: "Crystal Labs produce 2x.",        effect: () => {} },
+    { id: "portal2x",     name: "Rift Amplifier",        icon: "🌊", cost: 5e7,    desc: "Crystal Portals produce 2x.",     effect: () => {} },
+    { id: "singularity2x","name": "Dark Matter",         icon: "🕳️", cost: 5e8,   desc: "Singularities produce 2x.",       effect: () => {} },
+    { id: "deity2x",      name: "Divine Blessing",       icon: "🙏", cost: 5e9,    desc: "Crystal Deities produce 2x.",     effect: () => {} },
+    { id: "click100x",    name: "Cosmic Touch",          icon: "🌟", cost: 1e7,    desc: "100x click power.",               effect: () => { game.clickPower *= 100; } },
+];
+
+const GEN_MULTIPLIER_MAP = {
+    "sprite2x": 0, "miner2x": 1, "golem2x": 2, "forge2x": 3,
+    "lab2x": 4, "portal2x": 5, "singularity2x": 6, "deity2x": 7
+};
+
+// ===================== ACHIEVEMENTS =====================
+const ACHIEVEMENTS = [
+    { id: "click1",    name: "First Click",        icon: "👆", desc: "Click the crystal once.",           check: () => game.totalClicks >= 1 },
+    { id: "click100",  name: "Clicker",             icon: "🖱️", desc: "Click 100 times.",                 check: () => game.totalClicks >= 100 },
+    { id: "click1k",   name: "Click Master",        icon: "⚡", desc: "Click 1,000 times.",               check: () => game.totalClicks >= 1000 },
+    { id: "click10k",  name: "Click Legend",         icon: "🏅", desc: "Click 10,000 times.",              check: () => game.totalClicks >= 10000 },
+    { id: "crystal1k", name: "Crystal Hoarder",      icon: "💎", desc: "Earn 1,000 total crystals.",       check: () => game.totalCrystals >= 1000 },
+    { id: "crystal1m", name: "Crystal Magnate",      icon: "👑", desc: "Earn 1,000,000 total crystals.",   check: () => game.totalCrystals >= 1e6 },
+    { id: "crystal1b", name: "Crystal Billionaire",  icon: "🤑", desc: "Earn 1 billion total crystals.",   check: () => game.totalCrystals >= 1e9 },
+    { id: "crystal1t", name: "Crystal Trillionaire", icon: "🌌", desc: "Earn 1 trillion total crystals.",  check: () => game.totalCrystals >= 1e12 },
+    { id: "gen1",      name: "First Hire",           icon: "🧚", desc: "Buy your first generator.",        check: () => game.generators.some(g => g > 0) },
+    { id: "gen50",     name: "Army",                 icon: "⚔️", desc: "Own 50 total generators.",         check: () => game.generators.reduce((a,b)=>a+b,0) >= 50 },
+    { id: "gen200",    name: "Empire",               icon: "🏰", desc: "Own 200 total generators.",        check: () => game.generators.reduce((a,b)=>a+b,0) >= 200 },
+    { id: "prestige1", name: "Reborn",               icon: "✨", desc: "Prestige once.",                   check: () => game.totalPrestiges >= 1 },
+    { id: "prestige5", name: "Ascended",             icon: "🌟", desc: "Prestige 5 times.",               check: () => game.totalPrestiges >= 5 },
+    { id: "stardust100", name: "Stardust Collector", icon: "🌠", desc: "Collect 100 stardust.",           check: () => game.stardust >= 100 },
+];
+
+// ===================== FORMATTING =====================
+function fmt(n) {
+    if (n < 1000) return Math.floor(n).toLocaleString();
+    const suffixes = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+    let tier = Math.floor(Math.log10(Math.abs(n)) / 3);
+    if (tier >= suffixes.length) tier = suffixes.length - 1;
+    if (tier === 0) return Math.floor(n).toLocaleString();
+    const scaled = n / Math.pow(10, tier * 3);
+    return scaled.toFixed(2) + suffixes[tier];
+}
+
+// ===================== COST FORMULA =====================
+function genCost(index) {
+    return Math.floor(GENERATORS[index].baseCost * Math.pow(1.15, game.generators[index]));
+}
+
+// ===================== PRODUCTION =====================
+function genProd(index) {
+    let base = GENERATORS[index].baseProd;
+    let mult = 1;
+    for (const [uid, gi] of Object.entries(GEN_MULTIPLIER_MAP)) {
+        if (gi === index && game.upgrades[uid]) mult *= 2;
+    }
+    mult *= (1 + game.stardust * 0.1);
+    return base * mult * game.generators[index];
+}
+
+function totalPerSecond() {
+    let total = 0;
+    for (let i = 0; i < GENERATORS.length; i++) total += genProd(i);
+    return total;
+}
+
+// ===================== CLICK =====================
+function handleClick(e) {
+    const earned = game.clickPower * (1 + game.stardust * 0.1);
+    game.crystals += earned;
+    game.totalCrystals += earned;
+    game.totalClicks++;
+
+    // floating text
+    const wrapper = document.getElementById('crystalWrapper');
+    const span = document.createElement('span');
+    span.className = 'click-text';
+    span.textContent = '+' + fmt(earned);
+    const rect = wrapper.getBoundingClientRect();
+    const x = (e.clientX || rect.left + rect.width/2) - rect.left - 20;
+    const y = (e.clientY || rect.top + rect.height/2) - rect.top - 20;
+    span.style.left = x + 'px';
+    span.style.top = y + 'px';
+    wrapper.appendChild(span);
+    setTimeout(() => span.remove(), 800);
+
+    updateUI();
+}
+
+// ===================== BUY GENERATOR =====================
+function buyGenerator(index) {
+    const cost = genCost(index);
+    if (game.crystals >= cost) {
+        game.crystals -= cost;
+        game.generators[index]++;
+        updateUI();
+    }
+}
+
+// ===================== BUY UPGRADE =====================
+function buyUpgrade(id) {
+    const up = UPGRADES.find(u => u.id === id);
+    if (!up || game.upgrades[id]) return;
+    if (game.crystals >= up.cost) {
+        game.crystals -= up.cost;
+        game.upgrades[id] = true;
+        up.effect();
+        updateUI();
+    }
+}
+
+// ===================== PRESTIGE =====================
+function prestige() {
+    if (game.totalCrystals < 1e6) return;
+    const earned = Math.floor(Math.sqrt(game.totalCrystals / 1e6));
+    game.stardust += earned;
+    game.totalPrestiges++;
+    game.crystals = 0;
+    game.totalCrystals = 0;
+    game.totalClicks = 0;
+    game.clickPower = 1;
+    game.generators = [0, 0, 0, 0, 0, 0, 0, 0];
+    game.upgrades = {};
+    updateUI();
+}
+
+// ===================== RENDER =====================
+function renderGenerators() {
+    const el = document.getElementById('tab-generators');
+    el.innerHTML = GENERATORS.map((g, i) => {
+        const cost = genCost(i);
+        const prod = GENERATORS[i].baseProd * (1 + game.stardust * 0.1);
+        let mult = 1;
+        for (const [uid, gi2] of Object.entries(GEN_MULTIPLIER_MAP)) {
+            if (gi2 === i && game.upgrades[uid]) mult *= 2;
+        }
+        const disabled = game.crystals < cost ? 'disabled' : '';
+        return `<div class="upgrade-card">
+            <div class="upgrade-icon">${g.icon}</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">${g.name}</div>
+                <div class="upgrade-desc">${g.desc}</div>
+                <div class="upgrade-owned">Owned: ${game.generators[i]} · Produces: ${fmt(prod * mult)}/s each</div>
+            </div>
+            <button class="buy-btn" onclick="buyGenerator(${i})" ${disabled}>💎 ${fmt(cost)}</button>
+        </div>`;
+    }).join('');
+}
+
+function renderUpgrades() {
+    const el = document.getElementById('tab-upgrades');
+    el.innerHTML = UPGRADES.map(u => {
+        if (game.upgrades[u.id]) {
+            return `<div class="upgrade-card" style="opacity:0.5">
+                <div class="upgrade-icon">${u.icon}</div>
+                <div class="upgrade-info">
+                    <div class="upgrade-name">${u.name}</div>
+                    <div class="upgrade-desc">${u.desc}</div>
+                    <div class="upgrade-owned" style="color:#ffd700;">Purchased ✔</div>
+                </div>
+            </div>`;
+        }
+        const disabled = game.crystals < u.cost ? 'disabled' : '';
+        return `<div class="upgrade-card">
+            <div class="upgrade-icon">${u.icon}</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">${u.name}</div>
+                <div class="upgrade-desc">${u.desc}</div>
+            </div>
+            <button class="buy-btn" onclick="buyUpgrade('${u.id}')" ${disabled}>💎 ${fmt(u.cost)}</button>
+        </div>`;
+    }).join('');
+}
+
+function renderAchievements() {
+    const el = document.getElementById('tab-achievements');
+    el.innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = game.achievements[a.id];
+        return `<div class="achievement ${unlocked ? 'unlocked' : ''}">
+            <div class="achievement-icon">${a.icon}</div>
+            <div>
+                <div class="achievement-name">${a.name}</div>
+                <div class="achievement-desc">${a.desc}</div>
+            </div>
+            <div class="achievement-status">${unlocked ? '🏆' : '🔒'}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderStats() {
+    const el = document.getElementById('tab-stats');
+    el.innerHTML = `<div class="stats-grid">
+        <div class="stat-box"><div class="stat-value">${fmt(game.totalCrystals)}</div><div class="stat-label">Total Crystals Earned</div></div>
+        <div class="stat-box"><div class="stat-value">${fmt(game.totalClicks)}</div><div class="stat-label">Total Clicks</div></div>
+        <div class="stat-box"><div class="stat-value">${fmt(totalPerSecond())}</div><div class="stat-label">Crystals / Second</div></div>
+        <div class="stat-box"><div class="stat-value">${fmt(game.clickPower * (1 + game.stardust * 0.1))}</div><div class="stat-label">Click Power</div></div>
+        <div class="stat-box"><div class="stat-value">${game.generators.reduce((a,b)=>a+b,0)}</div><div class="stat-label">Total Generators</div></div>
+        <div class="stat-box"><div class="stat-value">${game.stardust}</div><div class="stat-label">Stardust</div></div>
+        <div class="stat-box"><div class="stat-value">${game.totalPrestiges}</div><div class="stat-label">Times Prestiged</div></div>
+        <div class="stat-box"><div class="stat-value">${Object.keys(game.achievements).length}/${ACHIEVEMENTS.length}</div><div class="stat-label">Achievements</div></div>
+    </div>`;
+}
+
+// ===================== UPDATE UI =====================
+function updateUI() {
+    const ps = totalPerSecond();
+    document.getElementById('crystalCount').textContent = fmt(game.crystals);
+    document.getElementById('perSecond').textContent = fmt(ps) + ' crystals per second';
+    document.getElementById('topCrystals').textContent = '💎 ' + fmt(game.crystals);
+    document.getElementById('topPerSec').textContent = '⚡ ' + fmt(ps) + '/s';
+    document.getElementById('clickPower').textContent = '+' + fmt(game.clickPower * (1 + game.stardust * 0.1)) + ' per click';
+    document.getElementById('stardustDisplay').textContent = '✨ Stardust: ' + game.stardust + ' (x' + (1 + game.stardust * 0.1).toFixed(1) + ' boost)';
+
+    const prestigeThreshold = 1e6;
+    const prestigeBtn = document.getElementById('prestigeBtn');
+    if (game.totalCrystals >= prestigeThreshold) {
+        const willEarn = Math.floor(Math.sqrt(game.totalCrystals / 1e6));
+        prestigeBtn.disabled = false;
+        prestigeBtn.textContent = '✨ Prestige for ' + willEarn + ' Stardust';
+    } else {
+        prestigeBtn.disabled = true;
+        prestigeBtn.textContent = '✨ Prestige (need ' + fmt(prestigeThreshold) + ' 💎)';
+    }
+
+    // Check achievements
+    ACHIEVEMENTS.forEach(a => {
+        if (!game.achievements[a.id] && a.check()) {
+            game.achievements[a.id] = true;
+        }
+    });
+
+    renderGenerators();
+    renderUpgrades();
+    renderAchievements();
+    renderStats();
+}
+
+// ===================== TABS =====================
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', b.textContent.toLowerCase().includes(tab.substring(0, 4)));
+    });
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ===================== GAME LOOP =====================
+function gameTick() {
+    const ps = totalPerSecond();
+    const tickAmount = ps / 20;
+    game.crystals += tickAmount;
+    game.totalCrystals += tickAmount;
+    updateUI();
+}
+
+// ===================== SAVE / LOAD =====================
+function saveGame() {
+    game.lastSave = Date.now();
+    localStorage.setItem('crystalClicker', JSON.stringify(game));
+    const notice = document.getElementById('saveNotice');
+    notice.classList.add('show');
+    setTimeout(() => notice.classList.remove('show'), 1500);
+}
+
+function loadGame() {
+    const saved = localStorage.getItem('crystalClicker');
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.assign(game, parsed);
+
+        // Re-apply click upgrades
+        game.clickPower = 1;
+        if (game.upgrades["click2x"]) game.clickPower *= 2;
+        if (game.upgrades["click5x"]) game.clickPower *= 5;
+        if (game.upgrades["click10x"]) game.clickPower *= 10;
+        if (game.upgrades["click100x"]) game.clickPower *= 100;
+
+        // Offline earnings
+        const now = Date.now();
+        const elapsed = (now - game.lastSave) / 1000;
+        if (elapsed > 30) {
+            const earned = totalPerSecond() * elapsed * 0.5;
+            if (earned > 0) {
+                game.crystals += earned;
+                game.totalCrystals += earned;
+                document.getElementById('offlineEarnings').textContent = fmt(earned);
+                document.getElementById('offlineModal').classList.add('show');
+            }
+        }
+    }
+}
+
+function closeOfflineModal() {
+    document.getElementById('offlineModal').classList.remove('show');
+}
+
+// ===================== INIT =====================
+loadGame();
+updateUI();
+setInterval(gameTick, 50);
+setInterval(saveGame, 30000);
+
+// Save on close
+window.addEventListener('beforeunload', saveGame);
+</script>
+
+</body>
+</html>
